@@ -1,0 +1,29 @@
+# Build
+target/
+*.class
+*.log
+
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+.mvn/maven.config
+
+# Saídas do robô (relatórios, evidências e logs)
+saida/*
+!saida/.gitkeep
+
+# Material de estudo pessoal
+GUIA_DE_ESTUDO.md
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
