@@ -1,0 +1,72 @@
+name: triagem-inteligente
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-triagem}
+      MYSQL_USER: ${MYSQL_USER:-triagem}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-triagem123}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root123}
+    ports:
+      - "127.0.0.1:${MYSQL_PORTA:-3307}:3306"
+    volumes:
+      - dados-mysql:/var/lib/mysql
+    healthcheck:
+      # Via TCP: durante a inicialização, o MySQL temporário só responde pelo socket local
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  portal:
+    build:
+      context: .
+      target: portal
+    environment:
+      PORTAL_PORTA: 8081
+      PORTAL_USUARIO: ${PORTAL_USUARIO:-robo.triagem}
+      PORTAL_SENHA: ${PORTAL_SENHA:-demo123}
+      PORTAL_FALHAS_SIMULADAS: ${PORTAL_FALHAS_SIMULADAS:-0}
+    ports:
+      - "127.0.0.1:${PORTAL_PORTA:-8081}:8081"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8081/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  # Executa uma vez e termina. Para rodar de novo: docker compose run --rm robo
+  robo:
+    build:
+      context: .
+      target: robo
+    init: true
+    depends_on:
+      mysql:
+        condition: service_healthy
+      portal:
+        condition: service_healthy
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+      DB_HOST: mysql
+      MYSQL_PORTA: 3306
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-triagem}
+      MYSQL_USER: ${MYSQL_USER:-triagem}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-triagem123}
+      PORTAL_URL: http://portal:8081
+      PORTAL_USUARIO: ${PORTAL_USUARIO:-robo.triagem}
+      PORTAL_SENHA: ${PORTAL_SENHA:-demo123}
+      IA_MODO: ${IA_MODO:-mock}
+      IA_FALLBACK_MOCK: ${IA_FALLBACK_MOCK:-false}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODELO: ${GEMINI_MODELO:-gemini-3.5-flash-lite}
+      GEMINI_URL_BASE: ${GEMINI_URL_BASE:-https://generativelanguage.googleapis.com}
+      ALERTA_WEBHOOK_URL: ${ALERTA_WEBHOOK_URL:-}
+      RETRY_MAX_TENTATIVAS: ${RETRY_MAX_TENTATIVAS:-3}
+      RETRY_ESPERA_INICIAL: ${RETRY_ESPERA_INICIAL:-1s}
+    volumes:
+      - ./saida:/app/saida
+
+volumes:
+  dados-mysql:

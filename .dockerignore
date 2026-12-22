@@ -1,0 +1,8 @@
+**/target
+.git
+.idea
+.mvn
+.vscode
+.env
+saida
+*.md
