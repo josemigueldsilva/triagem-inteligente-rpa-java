@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Portal Corporativo | Erro</title>
+    <link rel="stylesheet" th:href="@{/estilo.css}">
+</head>
+<body>
+<main class="cartao cartao-login">
+    <h1>Não foi possível concluir</h1>
+    <p class="aviso aviso-erro" data-testid="erro-portal" th:text="|Erro ${status}: ${error}|">Erro 503</p>
+    <a th:href="@{/chamados}">Voltar para a fila</a>
+</main>
+</body>
+</html>

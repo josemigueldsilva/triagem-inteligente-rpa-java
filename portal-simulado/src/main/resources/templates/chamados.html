@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Portal Corporativo | Chamados pendentes</title>
+    <link rel="stylesheet" th:href="@{/estilo.css}">
+</head>
+<body>
+<header class="topo">
+    <strong>Portal Corporativo</strong>
+    <form th:action="@{/logout}" method="post"><button type="submit" class="secundario">Sair</button></form>
+</header>
+<main class="cartao">
+    <h1>Chamados pendentes</h1>
+    <p class="suave"><span th:text="${totalPendentes}">10</span> chamados aguardando triagem</p>
+
+    <p id="carregando" data-testid="carregando">Carregando chamados...</p>
+
+    <div id="conteudo" hidden>
+        <div class="rolagem">
+            <table data-testid="tabela-chamados">
+                <thead>
+                <tr><th>Número</th><th>Título</th><th>Solicitante</th><th>Setor</th><th>Abertura</th><th>Situação</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="chamado : ${chamados}" data-testid="linha-chamado">
+                    <td><a data-testid="numero" th:href="@{/chamados/{n}(n=${chamado.numero})}" th:text="${chamado.numero}">CH-0000</a></td>
+                    <td data-testid="titulo" th:text="${chamado.titulo}">Título</td>
+                    <td th:text="${chamado.solicitante}">Solicitante</td>
+                    <td th:text="${chamado.setor}">Setor</td>
+                    <td th:text="${#temporals.format(chamado.abertoEm, 'dd/MM/yyyy HH:mm')}">01/01/2026 08:00</td>
+                    <td><span class="etiqueta">Pendente</span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="paginacao">
+            <a th:if="${pagina > 1}" th:href="@{/chamados(pagina=${pagina - 1})}">Anterior</a>
+            <span th:text="|Página ${pagina} de ${totalPaginas}|">Página 1 de 2</span>
+            <a data-testid="proxima-pagina" th:if="${pagina < totalPaginas}" th:href="@{/chamados(pagina=${pagina + 1})}">Próxima</a>
+        </nav>
+    </div>
+</main>
+<!-- Simula o carregamento assíncrono comum em sistemas corporativos -->
+<script th:inline="javascript">
+    setTimeout(function () {
+        document.getElementById('carregando').remove();
+        document.getElementById('conteudo').hidden = false;
+    }, /*[[${atrasoMs}]]*/ 700);
+</script>
+</body>
+</html>

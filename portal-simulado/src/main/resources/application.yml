@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: portal-simulado
+  config:
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+
+server:
+  port: ${PORTAL_PORTA:8081}
+  shutdown: graceful
+
+portal:
+  usuario: ${PORTAL_USUARIO:robo.triagem}
+  senha: ${PORTAL_SENHA:demo123}
+  itens-por-pagina: 5
+  # Atraso, em ms, até a tabela aparecer na tela. Obriga o robô a usar waits explícitos.
+  atraso-renderizacao-ms: 700
+  # Quantidade de acessos iniciais aos chamados que respondem 503. Serve para demonstrar as retentativas.
+  falhas-simuladas: ${PORTAL_FALHAS_SIMULADAS:0}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

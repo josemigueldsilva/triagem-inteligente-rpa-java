@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|Portal Corporativo - ${chamado.numero}|">Portal Corporativo</title>
+    <link rel="stylesheet" th:href="@{/estilo.css}">
+</head>
+<body>
+<header class="topo"><strong>Portal Corporativo</strong></header>
+<main class="cartao">
+    <a th:href="@{/chamados}">Voltar para a fila</a>
+    <article data-testid="detalhe-chamado">
+        <p class="suave" data-testid="numero" th:text="${chamado.numero}">CH-0000</p>
+        <h1 data-testid="titulo" th:text="${chamado.titulo}">Título</h1>
+        <dl>
+            <dt>Solicitante</dt><dd data-testid="solicitante" th:text="${chamado.solicitante}">Nome</dd>
+            <dt>Setor</dt><dd data-testid="setor" th:text="${chamado.setor}">Setor</dd>
+            <dt>Abertura</dt><dd th:text="${#temporals.format(chamado.abertoEm, 'dd/MM/yyyy HH:mm')}">01/01/2026</dd>
+        </dl>
+        <h2>Descrição</h2>
+        <p data-testid="descricao" th:text="${chamado.descricao}">Descrição</p>
+    </article>
+</main>
+</body>
+</html>
