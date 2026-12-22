@@ -1,0 +1,4 @@
+<!-- Os testes provocam falhas de propósito; sem isto, a saída do mvn test ficaria cheia de erros esperados -->
+<configuration>
+    <root level="OFF"/>
+</configuration>
