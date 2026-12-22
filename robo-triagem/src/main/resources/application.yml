@@ -1,0 +1,86 @@
+spring:
+  application:
+    name: robo-triagem
+  main:
+    web-application-type: none
+    banner-mode: "off"
+  config:
+    # Na execução fora do Docker, o .env da raiz é lido diretamente. Variáveis de ambiente têm precedência.
+    import: "optional:file:.env[.properties],optional:file:../.env[.properties]"
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${MYSQL_PORTA:3307}/${MYSQL_DATABASE:triagem}?connectionTimeZone=UTC
+    username: ${MYSQL_USER:triagem}
+    password: ${MYSQL_PASSWORD:triagem123}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # O Flyway é o dono do esquema; o Hibernate apenas confere se as entidades batem com ele.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        type.prefer_native_enum_types: false
+        jdbc.time_zone: UTC
+
+robo:
+  portal:
+    url: ${PORTAL_URL:http://localhost:8081}
+    usuario: ${PORTAL_USUARIO:robo.triagem}
+    senha: ${PORTAL_SENHA:demo123}
+  selenium:
+    headless: ${SELENIUM_HEADLESS:true}
+    timeout: ${SELENIUM_TIMEOUT:10s}
+    # Em branco: o Selenium Manager localiza o Chrome e baixa o driver compatível.
+    binario-chrome: ${CHROME_BIN:}
+    chromedriver: ${CHROMEDRIVER_BIN:}
+    argumentos-extras: ${CHROME_ARGS:}
+    diretorio-evidencias: ${DIR_SAIDA:saida}/evidencias
+  retentativa:
+    max-tentativas: ${RETRY_MAX_TENTATIVAS:3}
+    espera-inicial: ${RETRY_ESPERA_INICIAL:1s}
+    multiplicador: ${RETRY_MULTIPLICADOR:2}
+    espera-maxima: ${RETRY_ESPERA_MAXIMA:15s}
+  duplicidade:
+    # Um chamado "em processamento" há mais tempo que isto é considerado abandonado e pode ser retomado.
+    expiracao-processamento: ${EXPIRACAO_PROCESSAMENTO:10m}
+  ia:
+    modo: ${IA_MODO:mock}
+    fallback-mock: ${IA_FALLBACK_MOCK:false}
+    gemini:
+      url-base: ${GEMINI_URL_BASE:https://generativelanguage.googleapis.com}
+      modelo: ${GEMINI_MODELO:gemini-3.5-flash-lite}
+      chave: ${GEMINI_API_KEY:}
+      timeout: ${GEMINI_TIMEOUT:30s}
+  alerta:
+    webhook-url: ${ALERTA_WEBHOOK_URL:}
+    timeout: 5s
+  relatorio:
+    diretorio: ${DIR_SAIDA:saida}/relatorios
+
+logging:
+  level:
+    root: WARN
+    br.com.triagem: INFO
+    org.flywaydb.core.internal.command: INFO
+    # Avisa a cada sessão que não há suporte a CDP para a versão do Chrome; o robô não usa CDP
+    org.openqa.selenium: ERROR
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: "OFF"
+  pattern:
+    # Console legível para pessoas; %kvp imprime os pares estruturados, como erro="...".
+    # O stack trace é encurtado aqui; o arquivo JSON guarda a versão completa.
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [chamado=%X{idChamado:--}] [etapa=%X{etapa:--}] %msg %kvp%n%ex{3}"
+  charset:
+    file: UTF-8
+  # Arquivo em JSON, uma linha por evento, pronto para ELK, Loki ou Datadog
+  file:
+    name: ${DIR_SAIDA:saida}/logs/robo.json
+  structured:
+    format:
+      file: logstash
+    json:
+      rename:
+        "[@timestamp]": timestamp
+        level: nivel
+        message: mensagem
+      exclude:
+        - "@version"
+        - level_value
